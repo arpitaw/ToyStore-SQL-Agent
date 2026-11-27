@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1,
+    "question": "List the id and name of every product.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT product_id, product_name FROM products"
+  },
+  {
+    "id": 2,
+    "question": "Show the id and device type of website sessions that came from the gsearch source.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT website_session_id, device_type FROM website_sessions WHERE utm_source = 'gsearch'"
+  },
+  {
+    "id": 3,
+    "question": "Show the id and price of order items that were primary items.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT order_item_id, price_usd FROM order_items WHERE is_primary_item = 1"
+  },
+  {
+  "id": 4,
+  "question": "Show the id and cost of goods for order items with a cost of goods above 20 dollars.",
+  "query_type": "SELECT_SIMPLE",
+  "expected_status": "ok",
+  "gold_sql": "SELECT order_item_id, cogs_usd FROM order_items WHERE cogs_usd > 20"
+}
+,
+  {
+    "id": 5,
+    "question": "Show the names of products with product ids from 1 to 3.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT product_name FROM products WHERE product_id BETWEEN 1 AND 3"
+  },
+  {
+    "id": 6,
+    "question": "Show the website session ID and device type for sessions from mobile devices.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT website_session_id, device_type FROM website_sessions WHERE device_type = 'mobile'"
+  },
+  {
+    "id": 7,
+    "question": "What is the weather in Paris tomorrow?",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "unsupported",
+    "gold_sql": null
+  },
+  {
+    "id": 8,
+    "question": "Show the best one.",
+    "query_type": "SELECT_SIMPLE",
+    "expected_status": "clarify",
+    "gold_sql": null
+  },
+  {
+    "id": 9,
+    "question": "What is the average price per order item in USD?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT AVG(price_usd) AS avg_price FROM order_items"
+  },
+  {
+    "id": 10,
+    "question": "How many order items were sold for more than 60 dollars?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT COUNT(*) AS item_count FROM order_items WHERE price_usd > 60"
+  },
+  {
+    "id": 11,
+    "question": "What is the total cost of goods sold across all order items?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT SUM(cogs_usd) AS total_cogs FROM order_items"
+  },
+  {
+    "id": 12,
+    "question": "How many website sessions came from each device type?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT device_type, COUNT(*) AS session_count FROM website_sessions GROUP BY device_type"
+  },
+  {
+    "id": 13,
+    "question": "What is the largest refund amount on a single refund record?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT MAX(refund_amount_usd) AS max_refund FROM order_item_refunds"
+  },
+  {
+    "id": 14,
+    "question": "What share of order items were primary items?",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "ok",
+    "gold_sql": "SELECT SUM(CASE WHEN is_primary_item = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS primary_pct FROM order_items"
+  },
+  {
+    "id": 15,
+    "question": "Show the forecast revenue for next year.",
+    "query_type": "SELECT_AGGREGATE",
+    "expected_status": "unsupported",
+    "gold_sql": null
+  },
+  {
+    "id": 16,
+   "question": "What is the average refund amount per refund record for each product, by product name?",
+    "query_type": "SELECT_JOIN",
+    "expected_status": "ok",
+    "gold_sql": "SELECT p.product_name, AVG(r.refund_amount_usd) AS avg_refund FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name"
+  },
+  {
+    "id": 17,
+    "question": "How many order items were sold for each product name?",
+    "query_type": "SELECT_JOIN",
+    "expected_status": "ok",
+    "gold_sql": "SELECT p.product_name, COUNT(*) AS items_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name"
+  },
+  {
+    "id": 18,
+    "question": "What is the total order item price for each product name?",
+    "query_type": "SELECT_JOIN",
+    "expected_status": "ok",
+    "gold_sql": "SELECT p.product_name, SUM(oi.price_usd) AS total_revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name"
+  },
+  {
+  "id": 19,
+  "question": "Show the order item ID and refund amount for refunds on order items that were primary items.",
+  "query_type": "SELECT_JOIN",
+  "expected_status": "ok",
+  "gold_sql": "SELECT r.order_item_id, r.refund_amount_usd FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id WHERE oi.is_primary_item = 1"
+},
+  {
+    "id": 20,
+    "question": "How many refund records exist for each product name?",
+    "query_type": "SELECT_JOIN",
+    "expected_status": "ok",
+    "gold_sql": "SELECT p.product_name, COUNT(*) AS refund_count FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name"
+  },
+  {
+    "id": 21,
+    "question": "Show the product name for it.",
+    "query_type": "SELECT_JOIN",
+    "expected_status": "clarify",
+    "gold_sql": null
+  },
+  {
+    "id": 22,
+    "question": "What was the total order item price in each calendar year?",
+    "query_type": "SELECT_TEMPORAL",
+    "expected_status": "ok",
+    "gold_sql": "SELECT YEAR(created_at) AS order_year, SUM(price_usd) AS revenue FROM order_items GROUP BY YEAR(created_at) ORDER BY order_year"
+  },
+  {
+    "id": 23,
+    "question": "How many order items were created in each quarter of the year?",
+    "query_type": "SELECT_TEMPORAL",
+    "expected_status": "ok",
+    "gold_sql": "SELECT DATEPART(QUARTER, created_at) AS quarter_num, COUNT(*) AS item_count FROM order_items GROUP BY DATEPART(QUARTER, created_at) ORDER BY quarter_num"
+  },
+  {
+    "id": 24,
+    "question": "What is the average order item price for each day of the week?",
+    "query_type": "SELECT_TEMPORAL",
+    "expected_status": "ok",
+    "gold_sql": "SELECT DATENAME(WEEKDAY, created_at) AS weekday, AVG(price_usd) AS avg_price FROM order_items GROUP BY DATENAME(WEEKDAY, created_at), DATEPART(WEEKDAY, created_at) ORDER BY DATEPART(WEEKDAY, created_at)"
+ },
+  {
+    "id": 25,
+    "question": "Which year had the highest total order item revenue?",
+    "query_type": "SELECT_TEMPORAL",
+    "expected_status": "ok",
+    "gold_sql": "SELECT TOP 1 YEAR(created_at) AS order_year, SUM(price_usd) AS revenue FROM order_items GROUP BY YEAR(created_at) ORDER BY SUM(price_usd) DESC"
+  }
+]

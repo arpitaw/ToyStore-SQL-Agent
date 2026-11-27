@@ -1,0 +1,12 @@
+{
+  "orders": {
+    "order_id": {
+      "description": "to TEST persistence description"
+    }
+  },
+  "order_items": {
+    "order_item_id": {
+      "description": "Primary key of the order item table."
+    }
+  }
+}

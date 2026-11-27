@@ -1,0 +1,251 @@
+{
+  "dialect": "T-SQL",
+  "examples": [
+    {
+      "id": 1,
+      "query_type": "SELECT_SIMPLE",
+      "question": "Show each product's ID and name.",
+      "sql": "SELECT product_id, product_name FROM products ORDER BY product_id;"
+    },
+    {
+      "id": 2,
+      "query_type": "SELECT_SIMPLE",
+      "question": "Show the first 10 orders by date.",
+      "sql": "SELECT TOP 10 order_id, created_at, items_purchased, price_usd FROM orders ORDER BY created_at;"
+    },
+    {
+      "id": 3,
+      "query_type": "SELECT_SIMPLE",
+      "question": "What device types do website sessions use?",
+      "sql": "SELECT DISTINCT device_type FROM website_sessions WHERE device_type IS NOT NULL ORDER BY device_type;"
+    },
+    {
+      "id": 4,
+      "query_type": "SELECT_SIMPLE",
+      "question": "Show the first 20 pageviews in the data.",
+      "sql": "SELECT TOP 20 website_pageview_id, created_at, website_session_id, pageview_url FROM website_pageviews ORDER BY created_at;"
+    },
+    {
+      "id": 5,
+      "query_type": "SELECT_SIMPLE",
+      "question": "Which order items are marked as primary items?",
+      "sql": "SELECT order_item_id, order_id, product_id, price_usd FROM order_items WHERE is_primary_item = 1 ORDER BY order_item_id;"
+    },
+    {
+      "id": 6,
+      "query_type": "SELECT_SIMPLE",
+      "question": "List the refund records with their amounts.",
+      "sql": "SELECT order_item_refund_id, order_item_id, order_id, refund_amount_usd FROM order_item_refunds ORDER BY order_item_refund_id;"
+    },
+    {
+      "id": 7,
+      "query_type": "SELECT_SIMPLE",
+      "question": "What are the distinct UTM sources in website sessions?",
+      "sql": "SELECT DISTINCT utm_source FROM website_sessions WHERE utm_source IS NOT NULL ORDER BY utm_source;"
+    },
+    {
+      "id": 8,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the total order item revenue?",
+      "sql": "SELECT SUM(price_usd) AS total_revenue FROM order_items;"
+    },
+    {
+      "id": 9,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the total refund amount?",
+      "sql": "SELECT SUM(refund_amount_usd) AS total_refunds FROM order_item_refunds;"
+    },
+    {
+      "id": 10,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the net order item revenue after refunds?",
+      "sql": "SELECT (SELECT SUM(price_usd) FROM order_items) - (SELECT SUM(refund_amount_usd) FROM order_item_refunds) AS net_revenue;"
+    },
+    {
+      "id": 11,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the average order value?",
+      "sql": "SELECT AVG(price_usd) AS avg_order_value FROM orders;"
+    },
+    {
+      "id": 12,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "How many orders does each primary product have?",
+      "sql": "SELECT primary_product_id, COUNT(*) AS order_count FROM orders GROUP BY primary_product_id ORDER BY order_count DESC;"
+    },
+    {
+      "id": 13,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the total margin by product?",
+      "sql": "SELECT product_id, SUM(price_usd - cogs_usd) AS margin_usd FROM order_items GROUP BY product_id ORDER BY margin_usd DESC;"
+    },
+    {
+      "id": 14,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the overall margin percentage?",
+      "sql": "SELECT SUM(price_usd - cogs_usd) * 100.0 / NULLIF(SUM(price_usd), 0) AS margin_pct FROM order_items;"
+    },
+    {
+      "id": 15,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "How many website sessions came from each UTM source?",
+      "sql": "SELECT utm_source, COUNT(*) AS session_count FROM website_sessions GROUP BY utm_source ORDER BY session_count DESC;"
+    },
+    {
+      "id": 16,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the average number of items per order?",
+      "sql": "SELECT AVG(CAST(items_purchased AS DECIMAL(10, 2))) AS avg_items_per_order FROM orders;"
+    },
+    {
+      "id": 17,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "What is the conversion rate, as a percentage of sessions that placed an order?",
+      "sql": "SELECT COUNT(DISTINCT o.website_session_id) * 100.0 / COUNT(DISTINCT s.website_session_id) AS conversion_rate_pct FROM website_sessions s LEFT JOIN orders o ON o.website_session_id = s.website_session_id;"
+    },
+    {
+      "id": 18,
+      "query_type": "SELECT_JOIN",
+      "question": "What is the order item revenue for each product name?",
+      "sql": "SELECT p.product_name, SUM(oi.price_usd) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name ORDER BY revenue DESC;"
+    },
+    {
+      "id": 19,
+      "query_type": "SELECT_JOIN",
+      "question": "Rank the three products with the largest refund totals.",
+      "sql": "SELECT TOP 3 p.product_name, SUM(r.refund_amount_usd) AS total_refunds FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name ORDER BY total_refunds DESC;"
+    },
+    {
+      "id": 20,
+      "query_type": "SELECT_JOIN",
+      "question": "Show the first 100 orders with their primary product name.",
+      "sql": "SELECT TOP 100 o.order_id, p.product_name, o.price_usd FROM orders o JOIN products p ON p.product_id = o.primary_product_id ORDER BY o.order_id;"
+    },
+    {
+      "id": 21,
+      "query_type": "SELECT_JOIN",
+      "question": "How much order item revenue came from each traffic source, labelling direct traffic?",
+      "sql": "SELECT COALESCE(s.utm_source, 'direct') AS traffic_source, SUM(oi.price_usd) AS revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN website_sessions s ON s.website_session_id = o.website_session_id GROUP BY COALESCE(s.utm_source, 'direct') ORDER BY revenue DESC;"
+    },
+    {
+      "id": 22,
+      "query_type": "SELECT_JOIN",
+      "question": "How many pageviews were recorded for each device type?",
+      "sql": "SELECT s.device_type, COUNT(*) AS pageview_count FROM website_pageviews pv JOIN website_sessions s ON s.website_session_id = pv.website_session_id GROUP BY s.device_type ORDER BY pageview_count DESC;"
+    },
+    {
+      "id": 23,
+      "query_type": "SELECT_JOIN",
+      "question": "Which products have had at least one refund?",
+      "sql": "SELECT DISTINCT p.product_name FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id ORDER BY p.product_name;"
+    },
+    {
+      "id": 24,
+      "query_type": "SELECT_JOIN",
+      "question": "How many orders had at least one refund?",
+      "sql": "SELECT COUNT(DISTINCT r.order_id) AS orders_with_refunds FROM order_item_refunds r JOIN orders o ON o.order_id = r.order_id;"
+    },
+    {
+      "id": 25,
+      "query_type": "SELECT_JOIN",
+      "question": "How many orders came from sessions on each device type?",
+      "sql": "SELECT s.device_type, COUNT(DISTINCT o.order_id) AS order_count FROM website_sessions s LEFT JOIN orders o ON o.website_session_id = s.website_session_id GROUP BY s.device_type ORDER BY order_count DESC;"
+    },
+    {
+      "id": 26,
+      "query_type": "SELECT_JOIN",
+      "question": "What is the margin for each product name?",
+      "sql": "SELECT p.product_name, SUM(oi.price_usd - oi.cogs_usd) AS margin_usd FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name ORDER BY margin_usd DESC;"
+    },
+    {
+      "id": 27,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "Break down order item revenue by calendar month.",
+      "sql": "SELECT YEAR(created_at) AS yr, MONTH(created_at) AS mo, SUM(price_usd) AS revenue FROM order_items GROUP BY YEAR(created_at), MONTH(created_at) ORDER BY yr, mo;"
+    },
+    {
+      "id": 28,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "How many orders were placed in each year?",
+      "sql": "SELECT YEAR(created_at) AS yr, COUNT(*) AS order_count FROM orders GROUP BY YEAR(created_at) ORDER BY yr;"
+    },
+    {
+      "id": 29,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "What was the order item revenue in the last 12 months of data?",
+      "sql": "SELECT SUM(price_usd) AS revenue_last_12_months FROM order_items WHERE created_at >= DATEADD(MONTH, -12, (SELECT MAX(created_at) FROM order_items));"
+    },
+    {
+      "id": 30,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "What is the average number of days between an order and its refund?",
+      "sql": "SELECT AVG(DATEDIFF(DAY, o.created_at, r.created_at)) AS avg_days_to_refund FROM order_item_refunds r JOIN orders o ON o.order_id = r.order_id;"
+    },
+    {
+      "id": 31,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "What is the total order item revenue by day of the week?",
+      "sql": "SELECT DATENAME(WEEKDAY, created_at) AS weekday, SUM(price_usd) AS revenue FROM order_items GROUP BY DATENAME(WEEKDAY, created_at), DATEPART(WEEKDAY, created_at) ORDER BY DATEPART(WEEKDAY, created_at);"
+    },
+    {
+      "id": 32,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "What is the total refund amount by quarter?",
+      "sql": "SELECT YEAR(created_at) AS yr, DATEPART(QUARTER, created_at) AS qtr, SUM(refund_amount_usd) AS refunds FROM order_item_refunds GROUP BY YEAR(created_at), DATEPART(QUARTER, created_at) ORDER BY yr, qtr;"
+    },
+    {
+      "id": 33,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "How many website sessions started in each hour of the day?",
+      "sql": "SELECT DATEPART(HOUR, created_at) AS hour_of_day, COUNT(*) AS session_count FROM website_sessions GROUP BY DATEPART(HOUR, created_at) ORDER BY hour_of_day;"
+    },
+    {
+      "id": 34,
+      "query_type": "SELECT_TEMPORAL",
+      "question": "How many pageviews were recorded in the last 7 days of data?",
+      "sql": "SELECT COUNT(*) AS pageview_count FROM website_pageviews WHERE created_at >= DATEADD(DAY, -7, (SELECT MAX(created_at) FROM website_pageviews));"
+    },
+    {
+      "id": 35,
+      "query_type": "SELECT_JOIN",
+      "question": "Which products have more than 10 order items?",
+      "sql": "SELECT p.product_name, COUNT(*) AS item_count FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_name HAVING COUNT(*) > 10 ORDER BY item_count DESC;"
+    },
+    {
+      "id": 36,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "How many website sessions are repeat visits versus new visits?",
+      "sql": "SELECT CASE WHEN is_repeat_session = 1 THEN 'Repeat' ELSE 'New' END AS visit_type, COUNT(*) AS session_count FROM website_sessions GROUP BY CASE WHEN is_repeat_session = 1 THEN 'Repeat' ELSE 'New' END;"
+    },
+    {
+      "id": 37,
+      "query_type": "SELECT_JOIN",
+      "question": "Which products have never been ordered?",
+      "sql": "SELECT p.product_name FROM products p LEFT JOIN order_items oi ON oi.product_id = p.product_id WHERE oi.order_item_id IS NULL ORDER BY p.product_name;"
+    },
+    {
+      "id": 38,
+      "query_type": "SELECT_AGGREGATE",
+      "question": "How many website sessions came from each UTM campaign, labelling untagged traffic?",
+      "sql": "SELECT COALESCE(utm_campaign, 'untagged') AS campaign, COUNT(*) AS session_count FROM website_sessions GROUP BY COALESCE(utm_campaign, 'untagged') ORDER BY session_count DESC;"
+    },
+    {
+      "id": 39,
+      "query_type": "SELECT_JOIN",
+      "question": "How many refund records has each product received?",
+      "sql": "SELECT oi.product_id, COUNT(*) AS refund_count FROM order_item_refunds r JOIN order_items oi ON oi.order_item_id = r.order_item_id GROUP BY oi.product_id ORDER BY refund_count DESC;"
+    },
+    {
+      "id": 40,
+      "query_type": "SELECT_JOIN",
+      "question": "How many orders came from desktop sessions?",
+      "sql": "SELECT COUNT(DISTINCT o.order_id) AS order_count FROM orders o JOIN website_sessions s ON s.website_session_id = o.website_session_id WHERE s.device_type = 'desktop';"
+    },
+    {
+      "id": 41,
+      "query_type": "SELECT_JOIN",
+      "question": "What are the top 10 best-selling products by units sold?",
+      "sql": "SELECT TOP 10 p.product_id, p.product_name, COUNT(*) AS units_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_id, p.product_name ORDER BY units_sold DESC;"
+    }
+  ]
+}
