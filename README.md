@@ -61,6 +61,8 @@ Create a `.env` file in the project root. Do not commit it.
 SQL_CONNECTION_STRING=DRIVER={ODBC Driver 18 for SQL Server};SERVER=localhost\SQLEXPRESS;DATABASE=ToyStoreDB;Trusted_Connection=yes;TrustServerCertificate=yes;ApplicationIntent=ReadOnly;
 QUERY_TIMEOUT_S=15
 MAX_ROWS=100
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=replace-with-your-password
 ```
 
 Start the API:
@@ -174,6 +176,7 @@ Known limitation: the model did not follow column-selection intent that the ques
 
 ```
 ToyStore-SQL-Agent/
+  .env.example                  # template for environment variables
   app/
     agent/                      # Pipeline stages
       query_classifier.py       #   Query Classifier
@@ -186,8 +189,9 @@ ToyStore-SQL-Agent/
       data_dictionary.py        #   Column descriptions for the linker
       schemas.py                #   Typed input/output models
     api/                        # FastAPI routes
+      auth.py                   #   /auth/login and /auth/logout (session cookie)
       routes_query.py           #   Query endpoint
-      routes_admin.py           #   Admin endpoints
+      routes_admin.py           #   Admin endpoints (protected)
       schemas.py                #   Request/response models
       store.py                  #   Config, logs, and schema overrides
     db/
@@ -198,7 +202,7 @@ ToyStore-SQL-Agent/
       few_shot.json             # Few-shot examples
       few_shot.backup.json
     config.py                   # Settings
-    main.py                     # FastAPI entry point (app.main:app)
+    main.py                     # FastAPI entry point (app.main:app), CORS and auth wiring
   data/
     config.json                 # Admin settings
     schema_overrides.json       # Admin schema edits
@@ -212,12 +216,18 @@ ToyStore-SQL-Agent/
     eval_set.json               # 25 test cases
     results.json
   frontend/                     # Next.js app
+    middleware.ts               # redirects anonymous users away from /admin
     app/
-      page.tsx                  #   Home
-      query/page.tsx            #   Chat UI
-      admin/
+      layout.tsx                # Root layout with the single nav and Logout button
+      page.tsx                  #   Home (redirects to /query)
+      globals.css
+      query/page.tsx            #   Chat UI (public)
+      admin/                    # Protected by middleware.ts
+        login/page.tsx          # admin login page (public)
         schema/  examples/  guardrails/  logs/  config/   # Admin panels (each has page.tsx)
-    lib/api.ts                  #   Backend client
+    components/
+      LogoutButton.tsx          #  client component used in the nav
+    lib/api.ts                  #   Backend client (credentials, 401 handling)
   tests/
     test_guardrails.py
   smoke_test.py

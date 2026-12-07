@@ -12,8 +12,10 @@ from app.api.schemas import ColumnUpdate, ExampleIn, GuardrailsConfig, ModelConf
 from app.agent.data_dictionary import TABLES
 from app.agent.example_search import rank_examples
 
-router = APIRouter(prefix="/admin")
+from fastapi import APIRouter, Depends
+from app.api.auth import require_admin
 
+router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 IMPLEMENTED_PROVIDERS = {"ollama"}
 # ---------- schema ----------
@@ -59,11 +61,9 @@ def list_examples(search: str | None = None, query_type: str | None = None):
     return {"examples": items, "count": len(items)}
 
 
-
 @router.post("/examples", status_code=201)
 def create_example(body: ExampleIn):
     return store.add_example(body.model_dump())
-
 
 @router.put("/examples/{example_id}")
 def edit_example(example_id: int, body: ExampleIn):
@@ -83,7 +83,6 @@ def delete_example_route(example_id: int):
 def get_logs(status: str | None = None, limit: int = Query(200, ge=1, le=5000)):
     logs = store.read_logs(status=status, limit=limit)
     return {"logs": logs, "count": len(logs)}
-
 
 @router.get("/logs/export")
 def export_logs(status: str | None = None):

@@ -47,7 +47,6 @@ __pycache__/
 
 # Secrets and local databases
 .env
-.env.*
 *.db
 *.sqlite
 
